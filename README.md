@@ -75,6 +75,7 @@ The frontend expects the backend at `http://127.0.0.1:8000` by default.
 - [Architecture](./docs/architecture.md)
 - [API Contracts](./docs/api.md)
 - [Roadmap](./docs/roadmap.md)
+- [Status Process](./docs/status/README.md)
 - [Status Log: Bootstrap](./docs/status/2026-04-16-bootstrap.md)
 - [Contribution Guide](./CONTRIBUTING.md)
 
@@ -93,4 +94,3 @@ The frontend expects the backend at `http://127.0.0.1:8000` by default.
 3. Replace the mock payment step with a real UPI / PSP integration.
 4. Add map rendering with Mapbox or Google Maps.
 5. Add deployment automation and environment-specific configuration.
-

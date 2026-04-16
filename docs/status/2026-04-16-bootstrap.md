@@ -28,6 +28,13 @@ This checkpoint establishes:
 - Beckn-style route coverage for `search`, `select`, `init`, `confirm`
 - frontend scaffold ready to consume backend APIs
 
+## Validation Completed
+
+- backend unit and flow tests passed with `python -m unittest discover -s tests -p "test_*.py"`
+- backend sources compiled successfully with `python -m compileall app`
+- frontend production build passed with `npm run build`
+- local git repository initialized and baseline commit created
+
 ## Known Gaps
 
 - no real gateway integration yet
@@ -38,4 +45,3 @@ This checkpoint establishes:
 ## Next Milestone
 
 Connect a real provider or Beckn gateway and add callback correlation without breaking the app-facing API contract.
-
