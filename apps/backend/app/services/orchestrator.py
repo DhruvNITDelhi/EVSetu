@@ -24,13 +24,15 @@ from app.models.schemas import (
 )
 from app.repositories.session_repository import SessionRepository
 from app.services.cache_service import TTLCache
-from app.services.provider_service import ProviderRegistry
+from app.services.discovery_service import DiscoveryRegistry
+from app.services.provider_service import TransactionalProviderRegistry
 
 
 class BookingOrchestrator:
     def __init__(self) -> None:
         self.cache = TTLCache()
-        self.providers = ProviderRegistry()
+        self.discovery_registry = DiscoveryRegistry()
+        self.transactional_registry = TransactionalProviderRegistry()
         self.repository = SessionRepository()
 
     def search(self, request: SearchRequest) -> SearchResponse:
@@ -40,38 +42,62 @@ class BookingOrchestrator:
             return SearchResponse(
                 transaction_id=cached_payload["transaction_id"],
                 cached=True,
+                sources=cached_payload["sources"],
                 results=cached_payload["results"],
             )
 
-        results = []
-        for provider in self.providers.all():
-            results.extend(provider.search(request.latitude, request.longitude, request.radius_km))
+        live_results, live_sources = self.discovery_registry.search(
+            request.latitude, request.longitude, request.radius_km
+        )
+        bookable_results = self.transactional_registry.discoverable_chargers(
+            request.latitude, request.longitude, request.radius_km
+        )
+        results = [*bookable_results, *live_results]
+        sources = [*self.transactional_registry.discovery_sources(), *live_sources]
 
         if request.sort_by == "cheapest":
-            results.sort(key=lambda charger: (charger.price_per_kwh, charger.distance_km))
+            results.sort(
+                key=lambda charger: (
+                    charger.price_per_kwh is None,
+                    charger.price_per_kwh or float("inf"),
+                    charger.distance_km,
+                )
+            )
         else:
-            results.sort(key=lambda charger: (charger.distance_km, charger.price_per_kwh))
+            results.sort(
+                key=lambda charger: (
+                    charger.distance_km,
+                    charger.price_per_kwh is None,
+                    charger.price_per_kwh or float("inf"),
+                )
+            )
 
         transaction_id = f"txn-{uuid4().hex[:12]}"
-        payload = {"transaction_id": transaction_id, "results": results}
+        payload = {"transaction_id": transaction_id, "results": results, "sources": sources}
         self.cache.set(cache_key, payload, settings.cache_ttl_seconds)
         self.repository.save_search_snapshot(
             cache_key=cache_key,
             payload={
                 "transaction_id": transaction_id,
+                "sources": [source.model_dump() for source in sources],
                 "results": [charger.model_dump() for charger in results],
             },
             expires_at=(utc_now() + timedelta(seconds=settings.cache_ttl_seconds)).isoformat(),
         )
-        return SearchResponse(transaction_id=transaction_id, cached=False, results=results)
+        return SearchResponse(
+            transaction_id=transaction_id,
+            cached=False,
+            sources=sources,
+            results=results,
+        )
 
     def select(self, request: SelectRequest) -> Quote:
-        provider = self.providers.find_for_charger(request.charger_id)
+        provider = self.transactional_registry.find_for_charger(request.charger_id)
         return provider.select(request.charger_id, request.estimated_units_kwh)
 
     def init(self, request: InitRequest) -> InitResponse:
         self.repository.ensure_user(request.user_id)
-        provider = self.providers.find_for_charger(request.charger_id)
+        provider = self.transactional_registry.find_for_charger(request.charger_id)
         init_payload = provider.init_booking(request.charger_id, request.estimated_units_kwh)
         quote = Quote.model_validate(init_payload["quote"])
         protocol_transaction_id = f"beckn-{uuid4().hex[:12]}"
@@ -115,7 +141,7 @@ class BookingOrchestrator:
             amount=session.amount,
             provider_reference=request.payment_reference,
         )
-        provider = self.providers.find_for_charger(session.charger_id)
+        provider = self.transactional_registry.find_for_charger(session.charger_id)
         provider_confirmation = provider.confirm_booking(session.session_id)
         updated_session = self.repository.update_session_status(
             session.session_id,
@@ -169,16 +195,28 @@ class BookingOrchestrator:
                                     "descriptor": {"name": charger.name},
                                     "price": {
                                         "currency": charger.currency,
-                                        "value": str(charger.price_per_kwh),
+                                        "value": str(charger.price_per_kwh or charger.pricing_text or "N/A"),
                                     },
                                     "location": {
-                                        "gps": f"{charger.location.lat},{charger.location.lng}"
+                                        "gps": (
+                                            f"{charger.location.lat},{charger.location.lng}"
+                                            if charger.location
+                                            else ""
+                                        )
                                     },
                                     "tags": [
-                                        {"code": "power_kw", "value": str(charger.power_kw)},
+                                        {"code": "power_kw", "value": str(charger.power_kw or "unknown")},
                                         {
                                             "code": "availability",
                                             "value": charger.availability_status,
+                                        },
+                                        {
+                                            "code": "booking_mode",
+                                            "value": charger.booking_mode,
+                                        },
+                                        {
+                                            "code": "data_origin",
+                                            "value": charger.data_origin,
                                         },
                                     ],
                                 }

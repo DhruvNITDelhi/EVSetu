@@ -28,6 +28,8 @@ This checkpoint establishes:
 - Beckn-style route coverage for `search`, `select`, `init`, `confirm`
 - frontend scaffold ready to consume backend APIs
 - browser geolocation prompt for live user coordinates in the web app
+- discovery adapters for Open Charge Map, Google Places, and Mappls
+- visible result labeling for `live/demo` and `bookable/discovery-only`
 
 ## Validation Completed
 
@@ -41,7 +43,8 @@ This checkpoint establishes:
 - no real gateway integration yet
 - no Beckn async callback flow yet
 - payment is a lightweight UPI-intent simulation
-- charger inventory and pricing still come from the local mock provider dataset
+- live discovery sources require their corresponding API credentials
+- transactional booking still needs a real UEI / BPP or direct charging-network integration
 - no deployment automation or secrets management yet
 
 ## Next Milestone

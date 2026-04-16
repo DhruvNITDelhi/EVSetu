@@ -18,6 +18,10 @@ SessionStatus = Literal[
     "COMPLETED",
 ]
 PaymentStatus = Literal["PENDING", "SUCCESS", "FAILED"]
+DataOrigin = Literal["live", "demo"]
+BookingMode = Literal["BOOKABLE", "DISCOVERY_ONLY"]
+SourceCategory = Literal["discovery", "transactional"]
+SourceStatus = Literal["active", "disabled", "not_configured", "error"]
 
 
 class GeoPoint(BaseModel):
@@ -32,13 +36,26 @@ class Charger(BaseModel):
     name: str
     address: str
     city: str
-    location: GeoPoint
-    connector_types: list[str]
-    power_kw: int
-    price_per_kwh: float
+    location: GeoPoint | None = None
+    connector_types: list[str] = Field(default_factory=list)
+    power_kw: int | None = None
+    price_per_kwh: float | None = None
+    pricing_text: str | None = None
     currency: str = "INR"
-    availability_status: str
+    availability_status: str = "UNKNOWN"
     distance_km: float
+    data_origin: DataOrigin
+    booking_mode: BookingMode
+    source_id: str
+    source_label: str
+
+
+class SearchSource(BaseModel):
+    id: str
+    label: str
+    category: SourceCategory
+    status: SourceStatus
+    detail: str
 
 
 class SearchRequest(BaseModel):
@@ -52,6 +69,7 @@ class SearchRequest(BaseModel):
 class SearchResponse(BaseModel):
     transaction_id: str
     cached: bool
+    sources: list[SearchSource]
     results: list[Charger]
 
 

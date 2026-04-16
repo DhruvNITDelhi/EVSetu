@@ -6,7 +6,7 @@ It focuses on a real, understandable foundation instead of speculative complexit
 
 - `FastAPI` backend for booking orchestration
 - Beckn-style protocol endpoints for `search`, `select`, `init`, and `confirm`
-- provider adapter abstraction with a working mock EV charging network
+- split discovery and transactional adapters for real charger data integration
 - SQLite-backed session and transaction persistence for local development
 - React web client scaffold for the first customer-facing flow
 - project documentation, status logs, and GitHub collaboration assets
@@ -27,8 +27,11 @@ The backend is the core product. The frontend demonstrates the flow and provides
 ## Current MVP Scope
 
 - Search EV chargers by location
+- Ask for browser location in the web app
+- Discover nearby chargers from configured live data sources
 - Sort by nearest or cheapest
-- Select a charger and get a price estimate
+- Label chargers as `Bookable` or `Discovery only`
+- Select a bookable charger and get a price estimate
 - Initialize a booking session
 - Confirm the booking with a simple UPI-intent style payment flow
 - View booking history per user
@@ -70,11 +73,26 @@ npm run dev
 
 The frontend expects the backend at `http://127.0.0.1:8000` by default.
 
+## Live Data Configuration
+
+Add one or more of these variables in `apps/backend/.env`:
+
+- `EV_BAP_OPEN_CHARGE_MAP_API_KEY`
+- `EV_BAP_GOOGLE_PLACES_API_KEY`
+- `EV_BAP_MAPPLS_ACCESS_TOKEN`
+
+Optional:
+
+- `EV_BAP_ENABLE_DEMO_TRANSACTIONAL_PROVIDER=true`
+
+If no transactional provider is enabled, the app can still discover nearby chargers but marks them as `Discovery only`.
+
 ## Documentation Map
 
 - [Architecture](./docs/architecture.md)
 - [API Contracts](./docs/api.md)
 - [Roadmap](./docs/roadmap.md)
+- [Integrations](./docs/integrations.md)
 - [Status Process](./docs/status/README.md)
 - [Status Log: Bootstrap](./docs/status/2026-04-16-bootstrap.md)
 - [Contribution Guide](./CONTRIBUTING.md)
@@ -89,8 +107,8 @@ The frontend expects the backend at `http://127.0.0.1:8000` by default.
 
 ## What Comes Next
 
-1. Add a real Beckn gateway client instead of the local mock provider path.
+1. Add a real Beckn gateway client instead of the local transactional demo path.
 2. Add callback handling for `on_search`, `on_select`, `on_init`, and `on_confirm`.
-3. Replace the mock payment step with a real UPI / PSP integration.
+3. Replace the demo transactional provider with a live UEI / BPP or direct network integration.
 4. Add map rendering with Mapbox or Google Maps.
 5. Add deployment automation and environment-specific configuration.

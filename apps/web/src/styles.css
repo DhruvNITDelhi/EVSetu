@@ -203,17 +203,72 @@ select {
 }
 
 .result-list,
-.history-list {
+.history-list,
+.source-list {
   display: grid;
   gap: 14px;
 }
 
 .charger-card,
-.timeline-card {
+.timeline-card,
+.source-item,
+.empty-state {
   padding: 18px;
   border-radius: 22px;
   background: rgba(255, 255, 255, 0.78);
   border: 1px solid rgba(28, 42, 45, 0.08);
+}
+
+.source-item {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.source-item div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+
+.source-item strong {
+  font-family: "Space Grotesk", sans-serif;
+}
+
+.source-item span,
+.source-item p {
+  color: var(--muted);
+}
+
+.source-status {
+  display: inline-flex;
+  width: fit-content;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.source-status-active {
+  background: rgba(10, 155, 118, 0.12);
+  color: var(--accent-deep);
+}
+
+.source-status-not_configured,
+.source-status-disabled {
+  background: rgba(28, 42, 45, 0.08);
+  color: var(--muted);
+}
+
+.source-status-error {
+  background: rgba(194, 55, 40, 0.1);
+  color: #8a2c22;
+}
+
+.empty-state h3 {
+  margin: 0 0 8px;
+  font-family: "Space Grotesk", sans-serif;
 }
 
 .card-topline,
@@ -246,6 +301,31 @@ select {
   color: #9b591a;
   font-size: 0.82rem;
   font-weight: 700;
+}
+
+.chip-live {
+  background: rgba(10, 155, 118, 0.12);
+  color: var(--accent-deep);
+}
+
+.chip-demo {
+  background: rgba(28, 42, 45, 0.08);
+  color: var(--muted);
+}
+
+.chip-bookable {
+  background: rgba(10, 109, 87, 0.15);
+  color: var(--accent-deep);
+}
+
+.chip-discovery {
+  background: rgba(242, 143, 59, 0.16);
+  color: #9b591a;
+}
+
+.chip-source {
+  background: rgba(37, 88, 188, 0.1);
+  color: #2558bc;
 }
 
 .primary-button,

@@ -22,13 +22,26 @@ Response:
 {
   "transaction_id": "txn-123",
   "cached": false,
+  "sources": [
+    {
+      "id": "open_charge_map",
+      "label": "Open Charge Map",
+      "category": "discovery",
+      "status": "active",
+      "detail": "Open Charge Map returned 10 chargers."
+    }
+  ],
   "results": [
     {
       "id": "charger-delhi-001",
-      "provider_id": "mock-charge-net",
+      "provider_id": "open-charge-map",
       "name": "Connaught Place Fast Charge Hub",
       "price_per_kwh": 22.0,
-      "distance_km": 1.8
+      "pricing_text": "Rs 22/kWh",
+      "distance_km": 1.8,
+      "data_origin": "live",
+      "booking_mode": "DISCOVERY_ONLY",
+      "source_label": "Open Charge Map"
     }
   ]
 }
@@ -92,4 +105,3 @@ Response:
   "service": "ev-charging-aggregator-bap"
 }
 ```
-

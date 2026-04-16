@@ -18,4 +18,5 @@ The format loosely follows Keep a Changelog and the project uses calendar-date m
 ### Changed
 
 - Web app now requests browser geolocation and uses it for charger searches when permission is granted
-- Web UI now explicitly discloses that charger inventory is still sourced from the local mock provider
+- Backend search now separates live discovery adapters from transactional providers
+- Web UI now labels chargers as live or demo and bookable or discovery-only

@@ -12,7 +12,7 @@ Web Client
   -> Beckn Gateway / Direct BPPs
 ```
 
-For the bootstrap milestone, the provider layer is implemented as a local mock adapter so we can validate the orchestration design before adding real network integrations.
+For the bootstrap milestone, discovery is wired for real external data sources when credentials are configured, while transactional booking remains intentionally separate.
 
 ## Core Decisions
 
@@ -35,16 +35,23 @@ The repository exposes two layers:
 
 This keeps the frontend free from protocol-specific payload complexity while still allowing protocol-aligned development and testing.
 
-### 3. Provider adapters normalize both shape and behavior
+### 3. Discovery and booking are separate adapter families
 
-Each provider adapter is responsible for:
+Each adapter family is responsible for a different job:
 
-- charger discovery
+#### Discovery adapters
+
+- nearby charger discovery
+- connector and power normalization
+- source labeling as live discovery data
+
+#### Transactional adapters
+
 - quote generation
 - booking initialization
 - booking confirmation
 
-The rest of the system works with a normalized charger and session model.
+The rest of the system works with a normalized charger and session model and does not assume discovery implies bookability.
 
 ## Backend Modules
 
@@ -104,9 +111,11 @@ apps/backend/app
 
 1. Client sends latitude and longitude.
 2. Orchestrator checks a short-lived cache.
-3. Provider adapters return normalized chargers.
-4. Results are sorted by nearest or cheapest.
-5. Results are snapshotted for observability.
+3. Discovery adapters query configured live data sources.
+4. Transactional adapters optionally contribute bookable results.
+5. Results are normalized with `live/demo` and `bookable/discovery-only` labels.
+6. Results are sorted by nearest or cheapest.
+7. Results are snapshotted for observability.
 
 ### Select
 
@@ -136,7 +145,7 @@ The current implementation is intentionally local-first. A production version sh
 - asynchronous callback ingestion
 - retry and timeout policy
 - webhook authentication
+- real transactional provider integrations for live booking
 - real payment PSP integration
 - managed Postgres instead of SQLite
 - deployment environment separation
-

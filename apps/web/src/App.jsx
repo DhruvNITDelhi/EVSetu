@@ -40,7 +40,7 @@ function formatLocationError(error) {
 
 function App() {
   const [filters, setFilters] = useState(defaultSearch);
-  const [searchResult, setSearchResult] = useState({ results: [], cached: false });
+  const [searchResult, setSearchResult] = useState({ results: [], cached: false, sources: [] });
   const [selectedQuote, setSelectedQuote] = useState(null);
   const [session, setSession] = useState(null);
   const [history, setHistory] = useState([]);
@@ -202,8 +202,8 @@ function App() {
           <strong>{searchResult.results.length}</strong>
           <span>chargers in the current radius</span>
           <p className="status-note">
-            Current inventory source: local mock provider data. Live user location is now supported,
-            but live provider data still needs a real API integration.
+            Discovery can now come from Open Charge Map, Google Places, and Mappls when their
+            credentials are configured. Booking stays disabled for discovery-only stations.
           </p>
         </div>
       </section>
@@ -284,21 +284,59 @@ function App() {
 
           {error ? <p className="error-banner">{error}</p> : null}
 
+          <div className="source-list">
+            {searchResult.sources?.map((source) => (
+              <div className="source-item" key={source.id}>
+                <div>
+                  <strong>{source.label}</strong>
+                  <span>{source.category}</span>
+                </div>
+                <span className={`source-status source-status-${source.status.toLowerCase()}`}>
+                  {source.status.replaceAll("_", " ")}
+                </span>
+                <p>{source.detail}</p>
+              </div>
+            ))}
+          </div>
+
+          {!searchResult.results.length && !loading ? (
+            <div className="empty-state">
+              <h3>No chargers found</h3>
+              <p>
+                If your coordinates are correct, this usually means no discovery source returned
+                results in the current radius or no live provider credentials are configured yet.
+              </p>
+            </div>
+          ) : null}
+
           <div className="result-list">
             {searchResult.results.map((charger) => (
               <article className="charger-card" key={charger.id}>
                 <div className="card-topline">
                   <span>{charger.provider_name}</span>
-                  <span>{charger.availability_status}</span>
+                  <span>{charger.availability_status.replaceAll("_", " ")}</span>
                 </div>
                 <h3>{charger.name}</h3>
                 <p>{charger.address}</p>
                 <div className="metrics-row">
-                  <strong>Rs {charger.price_per_kwh}/kWh</strong>
+                  <strong>
+                    {charger.price_per_kwh != null
+                      ? `Rs ${charger.price_per_kwh}/kWh`
+                      : charger.pricing_text || "Pricing unavailable"}
+                  </strong>
                   <span>{charger.distance_km} km away</span>
-                  <span>{charger.power_kw} kW</span>
+                  <span>{charger.power_kw ? `${charger.power_kw} kW` : "Power unknown"}</span>
                 </div>
                 <div className="chip-row">
+                  <span className={`chip chip-${charger.data_origin}`}>{charger.data_origin}</span>
+                  <span
+                    className={`chip ${
+                      charger.booking_mode === "BOOKABLE" ? "chip-bookable" : "chip-discovery"
+                    }`}
+                  >
+                    {charger.booking_mode === "BOOKABLE" ? "Bookable" : "Discovery only"}
+                  </span>
+                  <span className="chip chip-source">{charger.source_label}</span>
                   {charger.connector_types.map((connector) => (
                     <span className="chip" key={connector}>
                       {connector}
@@ -308,9 +346,9 @@ function App() {
                 <button
                   className="primary-button"
                   onClick={() => handleSelect(charger.id)}
-                  disabled={loading || charger.availability_status !== "AVAILABLE"}
+                  disabled={loading || charger.booking_mode !== "BOOKABLE"}
                 >
-                  Select charger
+                  {charger.booking_mode === "BOOKABLE" ? "Select charger" : "Discovery only"}
                 </button>
               </article>
             ))}

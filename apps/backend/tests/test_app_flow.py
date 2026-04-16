@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 os.environ["EV_BAP_DATABASE_PATH"] = str(Path(tempfile.gettempdir()) / "ev_aggregator_test.db")
+os.environ["EV_BAP_ENABLE_DEMO_TRANSACTIONAL_PROVIDER"] = "true"
 
 from fastapi.testclient import TestClient
 
@@ -33,6 +34,8 @@ class AggregatorFlowTestCase(unittest.TestCase):
         self.assertEqual(search_response.status_code, 200)
         payload = search_response.json()
         self.assertGreaterEqual(len(payload["results"]), 1)
+        self.assertGreaterEqual(len(payload["sources"]), 1)
+        self.assertEqual(payload["results"][0]["booking_mode"], "BOOKABLE")
 
         charger_id = payload["results"][0]["id"]
 
@@ -90,4 +93,3 @@ class AggregatorFlowTestCase(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
