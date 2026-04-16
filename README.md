@@ -1,8 +1,8 @@
 # Beckn EV Charging Aggregator
 
-A professional MVP starter for a Beckn-compatible EV charging aggregator (BAP).
+A Beckn-compatible EV charging aggregator (BAP).
 
-This repository is intentionally scoped for a 2-3 week build. It focuses on a real, understandable foundation instead of speculative complexity:
+It focuses on a real, understandable foundation instead of speculative complexity:
 
 - `FastAPI` backend for booking orchestration
 - Beckn-style protocol endpoints for `search`, `select`, `init`, and `confirm`

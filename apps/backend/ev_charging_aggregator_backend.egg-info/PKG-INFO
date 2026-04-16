@@ -1,0 +1,7 @@
+Metadata-Version: 2.4
+Name: ev-charging-aggregator-backend
+Version: 0.1.0
+Summary: FastAPI backend for a Beckn-style EV charging aggregator BAP
+Requires-Python: >=3.12
+Requires-Dist: fastapi<1.0.0,>=0.115.0
+Requires-Dist: uvicorn<1.0.0,>=0.30.0
