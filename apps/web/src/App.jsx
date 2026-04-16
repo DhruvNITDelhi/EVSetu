@@ -15,6 +15,29 @@ const defaultSearch = {
   sort_by: "cheapest"
 };
 
+const fallbackLocationMessage =
+  "Using the default Delhi search area because we could not read your live browser location.";
+
+function formatLocationError(error) {
+  if (!error) {
+    return fallbackLocationMessage;
+  }
+
+  if (error.code === 1) {
+    return "Location access was denied. You can allow it in the browser or type coordinates manually.";
+  }
+
+  if (error.code === 2) {
+    return "Your browser could not determine the current location. You can retry or enter coordinates manually.";
+  }
+
+  if (error.code === 3) {
+    return "Location lookup timed out. You can retry or use manual coordinates for now.";
+  }
+
+  return fallbackLocationMessage;
+}
+
 function App() {
   const [filters, setFilters] = useState(defaultSearch);
   const [searchResult, setSearchResult] = useState({ results: [], cached: false });
@@ -23,23 +46,69 @@ function App() {
   const [history, setHistory] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [locationStatus, setLocationStatus] = useState("idle");
+  const [locationMessage, setLocationMessage] = useState(
+    "Request live location to search around you instead of the default demo coordinates."
+  );
 
   useEffect(() => {
-    handleSearch();
     loadHistory(defaultSearch.user_id);
+    requestCurrentLocation();
   }, []);
 
-  async function handleSearch() {
+  async function handleSearch(overrideFilters = filters) {
     try {
       setLoading(true);
       setError("");
-      const result = await searchChargers(filters);
+      const result = await searchChargers(overrideFilters);
       setSearchResult(result);
+      setSelectedQuote(null);
     } catch (searchError) {
       setError(searchError.message);
     } finally {
       setLoading(false);
     }
+  }
+
+  function requestCurrentLocation() {
+    if (!navigator.geolocation) {
+      setLocationStatus("fallback");
+      setLocationMessage(
+        "This browser does not support geolocation. Enter coordinates manually or keep using the default search area."
+      );
+      handleSearch(defaultSearch);
+      return;
+    }
+
+    setLocationStatus("requesting");
+    setLocationMessage("Requesting your current browser location...");
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const nextFilters = {
+          ...defaultSearch,
+          latitude: Number(position.coords.latitude.toFixed(6)),
+          longitude: Number(position.coords.longitude.toFixed(6))
+        };
+
+        setFilters(nextFilters);
+        setLocationStatus("granted");
+        setLocationMessage(
+          `Using your current location: ${nextFilters.latitude}, ${nextFilters.longitude}`
+        );
+        handleSearch(nextFilters);
+      },
+      (locationError) => {
+        setLocationStatus("fallback");
+        setLocationMessage(formatLocationError(locationError));
+        handleSearch(defaultSearch);
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 8000,
+        maximumAge: 60000
+      }
+    );
   }
 
   async function handleSelect(chargerId) {
@@ -121,11 +190,21 @@ function App() {
             discovery and booking now while leaving room for real Beckn gateways, live maps,
             and provider callbacks next.
           </p>
+          <div className="location-banner">
+            <strong>
+              {locationStatus === "granted" ? "Using live browser location" : "Location status"}
+            </strong>
+            <span>{locationMessage}</span>
+          </div>
         </div>
         <div className="status-card">
           <span className="status-pill">{searchResult.cached ? "Cache hit" : "Live search"}</span>
           <strong>{searchResult.results.length}</strong>
           <span>chargers in the current radius</span>
+          <p className="status-note">
+            Current inventory source: local mock provider data. Live user location is now supported,
+            but live provider data still needs a real API integration.
+          </p>
         </div>
       </section>
 
@@ -133,9 +212,14 @@ function App() {
         <div className="panel">
           <div className="panel-header">
             <h2>Discover</h2>
-            <button className="ghost-button" onClick={handleSearch} disabled={loading}>
-              Refresh
-            </button>
+            <div className="action-row">
+              <button className="ghost-button" onClick={requestCurrentLocation} disabled={loading}>
+                Use my location
+              </button>
+              <button className="ghost-button" onClick={() => handleSearch()} disabled={loading}>
+                Refresh
+              </button>
+            </div>
           </div>
 
           <div className="filter-grid">
@@ -300,4 +384,3 @@ function App() {
 }
 
 export default App;
-

@@ -15,3 +15,7 @@ The format loosely follows Keep a Changelog and the project uses calendar-date m
 - React web scaffold for charger discovery and booking
 - GitHub workflow and collaboration templates
 
+### Changed
+
+- Web app now requests browser geolocation and uses it for charger searches when permission is granted
+- Web UI now explicitly discloses that charger inventory is still sourced from the local mock provider

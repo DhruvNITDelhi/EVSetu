@@ -78,6 +78,13 @@ select {
   color: var(--muted);
 }
 
+.status-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
 .eyebrow {
   display: inline-flex;
   margin: 0;
@@ -103,6 +110,25 @@ select {
   font-family: "Space Grotesk", sans-serif;
   font-size: 4rem;
   line-height: 1;
+}
+
+.location-banner {
+  display: grid;
+  gap: 6px;
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: rgba(12, 109, 87, 0.08);
+  border: 1px solid rgba(12, 109, 87, 0.12);
+}
+
+.location-banner strong {
+  font-size: 0.94rem;
+}
+
+.location-banner span {
+  color: var(--muted);
+  line-height: 1.5;
 }
 
 .status-pill {
@@ -138,6 +164,12 @@ select {
   gap: 12px;
   align-items: center;
   margin-bottom: 18px;
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .panel-header h2,
@@ -273,4 +305,3 @@ select {
     grid-template-columns: 1fr;
   }
 }
-

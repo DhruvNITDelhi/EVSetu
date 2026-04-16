@@ -27,6 +27,7 @@ This checkpoint establishes:
 - session and transaction persistence
 - Beckn-style route coverage for `search`, `select`, `init`, `confirm`
 - frontend scaffold ready to consume backend APIs
+- browser geolocation prompt for live user coordinates in the web app
 
 ## Validation Completed
 
@@ -40,6 +41,7 @@ This checkpoint establishes:
 - no real gateway integration yet
 - no Beckn async callback flow yet
 - payment is a lightweight UPI-intent simulation
+- charger inventory and pricing still come from the local mock provider dataset
 - no deployment automation or secrets management yet
 
 ## Next Milestone
